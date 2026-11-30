@@ -12,7 +12,7 @@ Please, visit [the latest release page](https://github.com/andyvorld/LGSTrayBatt
 ## Changes from V2
 *When migrating from earlier versions, device ids may have changed.*
 - Moved to .Net 8
-- Realtime reactive icons and rich tooltips
+- Realtime reactive icons and native Windows tooltips
     - Light/Dark theme is now reactive in realtime
 - Rewritten to use hidapi directly for hotplug support
     - Wired/Wireless devices like the G403 should behave like a single device
