@@ -1,0 +1,35 @@
+name: Package Windows standalone build
+on:
+  push:
+    branches: [build/native-tooltip-windows]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          ref: '39328ce70cd8bb6db98b9de8514f96dd99e4f04c'
+      - uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: '8.0.x'
+      - name: Publish standalone executables
+        shell: pwsh
+        run: |
+          dotnet publish LGSTrayHID/LGSTrayHID.csproj /p:PublishProfile=Standalone
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet publish LGSTrayUI/LGSTrayUI.csproj /p:PublishProfile=Standalone
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $publish = './bin/Release/Publish/win-x64/Standalone'
+          foreach ($file in @('LGSTray.exe', 'LGSTrayHID.exe', 'appsettings.toml')) {
+            Get-Item -LiteralPath (Join-Path $publish $file) -ErrorAction Stop | Select-Object Name, Length
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LGSTrayBattery-Windows-x64-standalone
+          path: |
+            bin/Release/Publish/win-x64/Standalone/*.exe
+            bin/Release/Publish/win-x64/Standalone/*.dll
+            bin/Release/Publish/win-x64/Standalone/*.toml
+          if-no-files-found: error
